@@ -7,12 +7,15 @@ build-backend-code-job:
   script:
     - cd backend
     - mvn package
+    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   only:
     changes:
       - backend/**/*
   artifacts:
     paths:
-      - backend/target/sausage-store-0.0.1.jar
+      - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
+    reports:
+      dotenv: build.env
 
 telegram-notification-backend:
   stage: notify
@@ -21,7 +24,11 @@ telegram-notification-backend:
       - backend/**/*
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
-  script:
-    - curl -X POST -H "Content-Type: application/json" -d "{\"chat_id\": \"-1002692700111\", \"text\": \"Backend build complete, artifacts: $CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_NAME\"}" https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage
   needs:
     - build-backend-code-job
+  script:
+   - >-
+      curl -X POST
+      -H "Content-Type: application/json"
+      --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+      https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage
