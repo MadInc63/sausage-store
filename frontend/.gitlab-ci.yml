@@ -1,0 +1,35 @@
+stages:
+  - build
+  - notify
+
+build-frontend-code-job:
+  stage: build
+  script:        
+    - cd frontend
+    - npm install
+    - npm run build
+    - echo "BUILD_FRONTEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+  only:
+    changes:
+      - frontend/**/*
+  artifacts:
+    paths:
+      - frontend/dist/frontend
+    reports:
+      dotenv: build.env
+
+telegram-notification-frontend:
+  stage: notify
+  only:
+    changes:
+      - frontend/**/*
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /send notification/
+  needs:
+    - build-frontend-code-job
+  script:
+    - >-
+      curl -X POST
+      -H "Content-Type: application/json"
+      --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_FRONTEND_JOB_ID"'/artifacts/download"}'
+      https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage

@@ -1,0 +1,34 @@
+stages:
+  - build
+  - notify
+
+build-backend-code-job:
+  stage: build
+  script:
+    - cd backend
+    - mvn package
+    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+  only:
+    changes:
+      - backend/**/*
+  artifacts:
+    paths:
+      - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
+    reports:
+      dotenv: build.env
+
+telegram-notification-backend:
+  stage: notify
+  only:
+    changes:
+      - backend/**/*
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /send notification/
+  needs:
+    - build-backend-code-job
+  script:
+   - >-
+      curl -X POST
+      -H "Content-Type: application/json"
+      --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+      https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage
