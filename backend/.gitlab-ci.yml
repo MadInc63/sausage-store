@@ -16,7 +16,6 @@ build-backend-code-job:
     reports:
       dotenv: build.env
 
-
 semgrep-sast:
     stage: test
     variables:
