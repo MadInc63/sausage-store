@@ -26,7 +26,7 @@ sonarqube-frontend-sast:
       -Dsonar.host.url=${SONARQUBE_URL}
       -Dsonar.login=${SONAR_LOGIN_FRONT}
       -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
-      -Dsonar.sources=src
+      -Dsonar.sources=frontend
       -Dsonar.qualitygate.wait=true
   allow_failure: false
   needs:
