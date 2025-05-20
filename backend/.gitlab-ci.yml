@@ -1,8 +1,11 @@
+variables:
+  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+
 build-backend-code-job:
   stage: build
   cache:
       paths:
-        - ${CI_PROJECT_DIR}/.m2/repository 
+        - ${MAVEN_REPO_PATH}
   script:
     - cd backend
     - mvn package
@@ -21,7 +24,6 @@ semgrep-sast:
   variables:
     COMPILE: "false"
     SAST_JAVA_VERSION: 11
-    MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
 
 sonarqube-backend-sast:
   stage: test
@@ -32,11 +34,13 @@ sonarqube-backend-sast:
   script:
     - cd backend
     - mvn verify sonar:sonar
+      -Dmaven.repo.local=${MAVEN_REPO_PATH}
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
       -Dsonar.host.url=${SONARQUBE_URL}
       -Dsonar.login=${SONAR_LOGIN_BACK}
       -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
       -Dsonar.qualitygate.wait=true
+
   allow_failure: false
   needs:
     - build-backend-code-job
@@ -55,4 +59,4 @@ telegram-notification-backend:
       curl -X POST
       -H "Content-Type: application/json"
       --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
-      https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage
+      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
