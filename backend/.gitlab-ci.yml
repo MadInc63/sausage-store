@@ -4,8 +4,8 @@ variables:
 build-backend-code-job:
   stage: build
   cache:
-      paths:
-        - ${MAVEN_REPO_PATH}
+    paths:
+      - ${MAVEN_REPO_PATH}
   script:
     - cd backend
     - mvn package
