@@ -39,8 +39,10 @@ sonarqube-backend-sast:
       -Dsonar.login=${SONAR_LOGIN_BACK}
       -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
       -Dsonar.qualitygate.wait=true
-
   allow_failure: false
+  only:
+    changes:
+      - backend/**/*
   needs:
     - build-backend-code-job
     

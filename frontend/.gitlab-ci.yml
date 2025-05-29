@@ -29,6 +29,9 @@ sonarqube-frontend-sast:
       -Dsonar.sources=frontend
       -Dsonar.qualitygate.wait=true
   allow_failure: false
+  only:
+    changes:
+      - frontend/**/*
   needs:
     - build-frontend-code-job
 
