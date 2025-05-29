@@ -1,3 +1,9 @@
+stages:
+  - build
+  - test
+  - notify
+
 include:
   - frontend/.gitlab-ci.yml
   - backend/.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml

@@ -4,10 +4,10 @@ pipeline {
     triggers {
         pollSCM('H/5 * * * *') // Запускать будем автоматически по крону примерно раз в 5 минут
     }
-
+	
     tools {
         maven 'maven-3.8.1' // Для сборки бэкенда нужен Maven
-        jdk 'jdk16' // И Java Developer Kit нужной версии
+        // jdk 'jdk16' // И Java Developer Kit нужной версии
         nodejs 'node-16' // А NodeJS нужен для фронта
     }
 
@@ -40,6 +40,11 @@ pipeline {
                 archiveArtifacts(artifacts: 'backend/target/sausage-store-0.0.1-SNAPSHOT.jar')
                 archiveArtifacts(artifacts: 'frontend/dist/frontend/*')
             }
+			post {
+				success {
+                    sh '''curl -X POST -H 'Content-Type: application/json' --data '{"chat_id": "-1002692700111", "text": "Igor Statkevich compiled the application"}' https://api.telegram.org/bot7988530036:AAFnN6W6UGypq-DS-f70ct9UEH7V9KMjhKk/sendMessage'''
+                }
+			}
         }
     }
-}
+} 
