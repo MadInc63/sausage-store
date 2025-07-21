@@ -7,23 +7,29 @@ stages:
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
   SONARQUBE_MIRROR: "https://sonar-mirror.example.com"
+  NPM_CACHE_DIR: "$CI_PROJECT_DIR/.npm"
+  NPM_PACKAGES_DIR: "$CI_PROJECT_DIR/frontend/node_modules"
 
 cache:
+  key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - ~/.npm/
-    - frontend/dist/frontend
+    - frontend/node_modules/
+    - .npm/
+    - .sonar/cache
 
 build-frontend-code-job:
   stage: build
   before_script:
-  - |
-    if ! curl -s --head --fail "$SONARQUBE_PRIMARY/api/server/version" &> /dev/null; then
-      echo "⚠ Основной SonarQube недоступен, переключаемся на зеркало"
-      export SONARQUBE_URL="$SONARQUBE_MIRROR"
-    fi
+    - |
+      if ! curl -s --head --fail "$SONARQUBE_PRIMARY/api/server/version" &> /dev/null; then
+        echo "⚠ Основной SonarQube недоступен, переключаемся на зеркало"
+        export SONARQUBE_URL="$SONARQUBE_MIRROR"
+      fi
+    - mkdir -p "$NPM_CACHE_DIR"
+    - npm config set cache "$NPM_CACHE_DIR" --global
   script:        
     - cd frontend
-    - npm install
+    - npm ci --cache .npm --prefer-offline
     - npm run build
     - echo "BUILD_FRONTEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
@@ -31,6 +37,11 @@ build-frontend-code-job:
       - frontend/dist/frontend
     reports:
       dotenv: build.env
+  cache:
+    policy: pull-push
+    paths:
+      - frontend/node_modules/
+      - .npm/
 
 upload-frontend-release:
   stage: release
@@ -61,6 +72,10 @@ upload-frontend-release:
 #  allow_failure: false
 #  needs:
 #    - build-frontend-code-job
+#  cache:
+#    policy: pull-push
+#    paths:
+#      - .sonar/cache
 
 telegram-notification-frontend:
   stage: notify

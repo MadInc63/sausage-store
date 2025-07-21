@@ -8,19 +8,30 @@ include:
   - template: Security/SAST.gitlab-ci.yml
 
 variables:
-  JAVA_OPTS: -XX:MaxRAMPercentage=90
+  JAVA_OPTS: -XX:MaxRAMPercentage=80
   VERSION: 1.0.${CI_PIPELINE_ID}
+  MAVEN_MIRROR_URL: "https://repo1.maven.org/maven2/"
+  MAVEN_OPTS: "-Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
 
 cache:
+  key: "${CI_JOB_NAME}"
   paths:
-    - ~/.m2/repository
+    - .m2/repository/
+    - backend/target/
 
 build-backend-code-job:
   stage: build
+  before_script:
+    - |
+      if ! curl -s --head --fail "$MAVEN_MIRROR_URL" &> /dev/null; then
+        echo "⚠ Maven mirror недоступен, используем стандартный репозиторий"
+        export MAVEN_MIRROR_URL="https://repo1.maven.org/maven2/"
+      fi
   script:
     - cd backend
     - >
-      mvn package
+      mvn package $MAVEN_CLI_OPTS
       -Dversion.application=${VERSION}
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
@@ -28,6 +39,8 @@ build-backend-code-job:
       - backend/target/sausage-store-${VERSION}.jar
     reports:
       dotenv: build.env
+  cache:
+    policy: push
 
 upload-backend-release:
   stage: release
@@ -36,10 +49,12 @@ upload-backend-release:
   script:
     - cd backend
     - >
-      mvn deploy -DskipTests
+      mvn deploy $MAVEN_CLI_OPTS -DskipTests
       -s settings.xml
       -Dversion.application=${VERSION}
       -Dmaven.repo.local=${MAVEN_REPO_PATH}
+  cache:
+    policy: pull
 
 semgrep-sast:
   stage: test
@@ -55,7 +70,7 @@ sonarqube-backend-sast:
     GIT_DEPTH: 0
   script:
     - cd backend
-    - mvn verify sonar:sonar
+    - mvn verify sonar:sonar $MAVEN_CLI_OPTS
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
       -Dsonar.host.url=${SONARQUBE_URL}
       -Dsonar.login=${SONAR_LOGIN_BACK}
@@ -64,6 +79,8 @@ sonarqube-backend-sast:
   allow_failure: false
   needs:
     - build-backend-code-job
+  cache:
+    policy: pull
 
 telegram-notification-backend:
   stage: notify
