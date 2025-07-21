@@ -1,23 +1,39 @@
 variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+  JAVA_OPTS: -XX:MaxRAMPercentage=90
+
+cache:
+    paths:
+      - ${MAVEN_REPO_PATH}
+      - .npm/
 
 build-backend-code-job:
   stage: build
-  cache:
-    paths:
-      - ${MAVEN_REPO_PATH}
   script:
     - cd backend
-    - mvn package -Dmaven.repo.local=${MAVEN_REPO_PATH}
+    - >
+      mvn package
+      -Dversion.application=${VERSION}
+      -Dmaven.repo.local=${MAVEN_REPO_PATH}
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
-  only:
-    changes:
-      - backend/**/*
   artifacts:
     paths:
-      - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
+      - backend/target/sausage-store.jar
     reports:
       dotenv: build.env
+
+upload-backend-release:
+  stage: release
+  needs:
+    - build-backend-code-job
+  script:
+    - cd backend
+    - >
+      mvn deploy -DskipTests
+      -s settings.xml
+      -Dversion.application=${VERSION}
+      -Dmaven.repo.local=${MAVEN_REPO_PATH}
 
 semgrep-sast:
   stage: test
@@ -40,24 +56,19 @@ sonarqube-backend-sast:
       -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
       -Dsonar.qualitygate.wait=true
   allow_failure: false
-  only:
-    changes:
-      - backend/**/*
   needs:
     - build-backend-code-job
-    
+
 telegram-notification-backend:
   stage: notify
   only:
-    changes:
-      - backend/**/*
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
   needs:
     - build-backend-code-job
   script:
-   - >-
-      curl -X POST
-      -H "Content-Type: application/json"
-      --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
-      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+   - >
+     curl -X POST
+     -H "Content-Type: application/json"
+     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
