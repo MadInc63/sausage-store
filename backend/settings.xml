@@ -8,10 +8,16 @@
     </servers>
 	<mirrors>
 		<mirror>
-			<id>aliyun-maven</id>
-			<mirrorOf>central</mirrorOf>
-			<name>Aliyun Maven Mirror</name>
-			<url>https://maven.aliyun.com/repository/central</url>
+			<id>google-maven-central</id>
+			<url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+		</mirror>
+		<mirror>
+			<id>google-maven-central-eu</id>
+			<url>https://maven-central-eu.storage-download.googleapis.com/maven2/</url>
+		</mirror>
+		<mirror>
+			<id>google-maven-central-ap</id>
+			<url>https://maven-central-asia.storage-download.googleapis.com/maven2/</url>
 		</mirror>
 	</mirrors>
 </settings>
