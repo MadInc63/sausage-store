@@ -1,6 +1,7 @@
 stages:
   - module-pipelines
   - build
+  - release
   - test
   - notify
 
