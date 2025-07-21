@@ -6,7 +6,6 @@
             <password>${env.NEXUS_REPO_PASS}</password>
         </server>
     </servers>
-	<settings>
     <mirrors>
 		<mirror>
 			<id>aliyun</id>
@@ -14,5 +13,4 @@
 			<url>https://maven.aliyun.com/nexus/content/groups/public/</url>
 		</mirror>
     </mirrors>
-</settings>
 </settings>
