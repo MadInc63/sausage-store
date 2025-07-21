@@ -43,27 +43,27 @@ upload-frontend-release:
       --upload-file sausage-store-${VERSION}.tar.gz
       ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
-#sonarqube-frontend-sast:
-#  stage: test
-#  image: sonarsource/sonar-scanner-cli:latest
-#  variables:
-#    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
-#    GIT_DEPTH: 0
-#  script:
-#    - sonar-scanner
-#      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
-#      -Dsonar.host.url=${SONARQUBE_URL}
-#      -Dsonar.login=${SONAR_LOGIN_FRONT}
-#      -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
-#      -Dsonar.sources=frontend
-#      -Dsonar.qualitygate.wait=true
-#  allow_failure: false
-#  needs:
-#    - build-frontend-code-job
-#  cache:
-#    policy: pull-push
-#    paths:
-#      - .sonar/cache
+sonarqube-frontend-sast:
+  stage: test
+  image: sonarsource/sonar-scanner-cli:latest
+  variables:
+    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
+    GIT_DEPTH: 0
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
+      -Dsonar.host.url=${SONARQUBE_URL}
+      -Dsonar.login=${SONAR_LOGIN_FRONT}
+      -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
+      -Dsonar.sources=frontend
+      -Dsonar.qualitygate.wait=true
+  allow_failure: false
+  needs:
+    - build-frontend-code-job
+  cache:
+    policy: pull-push
+    paths:
+      - .sonar/cache
 
 telegram-notification-frontend:
   stage: notify
@@ -78,4 +78,3 @@ telegram-notification-frontend:
       -H "Content-Type: application/json"
       --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_FRONTEND_JOB_ID"'/artifacts/download"}'
       https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
- 
