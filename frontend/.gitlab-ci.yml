@@ -6,6 +6,7 @@ stages:
 
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
+  SONARQUBE_MIRROR: "https://sonar-mirror.example.com"  # ваше зеркало
 
 cache:
   paths:
@@ -13,6 +14,12 @@ cache:
 
 build-frontend-code-job:
   stage: build
+  before_script:
+  - |
+    if ! curl -s --head --fail "$SONARQUBE_PRIMARY/api/server/version" &> /dev/null; then
+      echo "⚠ Основной SonarQube недоступен, переключаемся на зеркало"
+      export SONARQUBE_URL="$SONARQUBE_MIRROR"
+    fi
   script:        
     - cd frontend
     - npm install
