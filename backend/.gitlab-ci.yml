@@ -28,7 +28,7 @@ build-backend-code-job:
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
     paths:
-      - backend/target/sausage-store.jar
+      - target/sausage-store.jar
     reports:
       dotenv: build.env
 

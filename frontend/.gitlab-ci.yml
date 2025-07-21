@@ -9,7 +9,7 @@ variables:
 
 cache:
   paths:
-    - frontend/dist/frontend
+    - dist/frontend
 
 build-frontend-code-job:
   stage: build
@@ -20,7 +20,7 @@ build-frontend-code-job:
     - echo "BUILD_FRONTEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
     paths:
-      - frontend/dist/frontend
+      - dist/frontend
     reports:
       dotenv: build.env
 
@@ -29,7 +29,7 @@ upload-frontend-release:
   needs:
     - build-frontend-code-job
   script:
-    - cd frontend/dist
+    - cd dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
     - >
       curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}"
