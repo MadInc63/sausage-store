@@ -77,4 +77,3 @@ telegram-notification-frontend:
       -H "Content-Type: application/json"
       --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_FRONTEND_JOB_ID"'/artifacts/download"}'
       https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-      
