@@ -20,7 +20,7 @@ cache:
     - .m2/repository/
     - backend/target/
 
-build-backend-code-job:z
+build-backend-code-job:
   stage: build
   before_script:
     - |
