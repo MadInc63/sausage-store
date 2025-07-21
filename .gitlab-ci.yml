@@ -1,12 +1,5 @@
 stages:
   - module-pipelines
-  - build
-  - release
-  - test
-  - notify
-
-variables:
-  VERSION: 1.0.${CI_PIPELINE_ID}
 
 include:
   - template: Security/SAST.gitlab-ci.yml
