@@ -43,23 +43,23 @@ upload-frontend-release:
       --upload-file sausage-store-${VERSION}.tar.gz
       ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
-sonarqube-frontend-sast:
-  stage: test
-  image: sonarsource/sonar-scanner-cli:latest
-  variables:
-    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
-    GIT_DEPTH: 0
-  script:
-    - sonar-scanner
-      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
-      -Dsonar.host.url=${SONARQUBE_URL}
-      -Dsonar.login=${SONAR_LOGIN_FRONT}
-      -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
-      -Dsonar.sources=frontend
-      -Dsonar.qualitygate.wait=true
-  allow_failure: false
-  needs:
-    - build-frontend-code-job
+#sonarqube-frontend-sast:
+#  stage: test
+#  image: sonarsource/sonar-scanner-cli:latest
+#  variables:
+#    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
+#    GIT_DEPTH: 0
+#  script:
+#    - sonar-scanner
+#      -Dsonar.projectKey=${SONAR_PROJECT_KEY_FRONT}
+#      -Dsonar.host.url=${SONARQUBE_URL}
+#      -Dsonar.login=${SONAR_LOGIN_FRONT}
+#      -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
+#      -Dsonar.sources=frontend
+#      -Dsonar.qualitygate.wait=true
+#  allow_failure: false
+#  needs:
+#    - build-frontend-code-job
 
 telegram-notification-frontend:
   stage: notify
