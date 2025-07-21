@@ -10,7 +10,7 @@ include:
 variables:
   JAVA_OPTS: -XX:MaxRAMPercentage=80
   VERSION: 1.0.${CI_PIPELINE_ID}
-  MAVEN_MIRROR_URL: "https://repo1.maven.org/maven2/"
+  MAVEN_MIRROR_URL: "https://maven.aliyun.com/nexus/content/groups/public/"
   MAVEN_OPTS: "-Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
 
@@ -20,19 +20,20 @@ cache:
     - .m2/repository/
     - backend/target/
 
-build-backend-code-job:
+build-backend-code-job:z
   stage: build
   before_script:
     - |
-      if ! curl -s --head --fail "$MAVEN_MIRROR_URL" &> /dev/null; then
+      if ! curl -s --head --fail "$MAVEN_REPO_PATH" &> /dev/null; then
         echo "⚠ Maven mirror недоступен, используем стандартный репозиторий"
-        export MAVEN_MIRROR_URL="https://repo1.maven.org/maven2/"
+        export MAVEN_REPO_PATH="${MAVEN_MIRROR_URL}"
       fi
   script:
     - cd backend
     - >
       mvn package $MAVEN_CLI_OPTS
       -Dversion.application=${VERSION}
+      -Dmaven.repo.local=${MAVEN_REPO_PATH}
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
     paths:
