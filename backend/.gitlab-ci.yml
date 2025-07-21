@@ -17,8 +17,6 @@ cache:
 
 build-backend-code-job:
   stage: build
-  before_script:
-    - cp settings.xml ~/.m2/settings.xml
   script:
     - cd backend
     - >
