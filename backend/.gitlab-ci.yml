@@ -8,27 +8,26 @@ include:
   - template: Security/SAST.gitlab-ci.yml
 
 variables:
-  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
   JAVA_OPTS: -XX:MaxRAMPercentage=90
   VERSION: 1.0.${CI_PIPELINE_ID}
 
 cache:
   paths:
-    - ${MAVEN_REPO_PATH}
-    - .npm/
+    - ~/.m2/repository
 
 build-backend-code-job:
   stage: build
+  before_script:
+    - cp settings.xml ~/.m2/settings.xml
   script:
     - cd backend
     - >
       mvn package
       -Dversion.application=${VERSION}
-      -Dmaven.repo.local=${MAVEN_REPO_PATH}
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
     paths:
-      - backend/target/sausage-store.jar
+      - backend/target/sausage-store-${VERSION}.jar
     reports:
       dotenv: build.env
 
