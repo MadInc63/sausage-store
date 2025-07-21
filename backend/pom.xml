@@ -8,8 +8,8 @@
         <version>2.5.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>${env.VERSION}</groupId>
-    <artifactId>sausage-store</artifactId>
+    <groupId></groupId>
+    <artifactId>${env.VERSION}</artifactId>
     <version>${env.VERSION}</version>
     <name>sausage-store</name>
     <description>Backend for sausage-store</description>

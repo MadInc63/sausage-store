@@ -57,13 +57,12 @@ sonarqube-frontend-sast:
       -Dsonar.projectName=${CI_PROJECT_NAME}_FRONTEND
       -Dsonar.sources=frontend
       -Dsonar.qualitygate.wait=true
+      -Dsonar.exclusions=**/node_modules/**
   allow_failure: false
   needs:
     - build-frontend-code-job
   cache:
     policy: pull-push
-    paths:
-      - .sonar/cache
 
 telegram-notification-frontend:
   stage: notify
