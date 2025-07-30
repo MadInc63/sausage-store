@@ -6,8 +6,6 @@ if ! command -v nginx &> /dev/null; then
     sudo apt-get install -y nginx
 fi
 
-sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
-
 sudo mkdir -p /var/www-data/dist/frontend
 sudo chown -R ${DEV_USER}:${DEV_USER} /var/www-data/dist/frontend
 sudo rm -rf /var/www-data/dist/frontend/*||true

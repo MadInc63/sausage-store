@@ -116,7 +116,7 @@ deploy-backend-release:
 telegram-notification-backend:
   stage: notify
   needs:
-    - deploy-backend-release
+    - build-backend-code-job
   only:
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
@@ -124,5 +124,5 @@ telegram-notification-backend:
    - >
      curl -X POST
      -H "Content-Type: application/json"
-     --data '{"chat_id": "-1002692700111", "text": "Backend deploy complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
