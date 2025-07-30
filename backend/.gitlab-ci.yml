@@ -89,12 +89,6 @@ back-deploy:
     - chmod 600 ~/.ssh
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    # Отладочная информация
-    - echo "Проверка ключей в агенте:"
-    - ssh-add -L
-    - echo "Проверка подключения:"
-    - ssh -v -o BatchMode=yes -o StrictHostKeyChecking=yes ${DEV_USER}@${DEV_HOST} echo "Тест" || true
-    - echo "${SSH_PRIVATE_KEY}" | ssh-keygen -y -f /dev/stdin
   script:
     - ssh ${DEV_USER}@${DEV_HOST} "id" 
 
