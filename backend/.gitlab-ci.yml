@@ -85,6 +85,7 @@ deploy-backend-release:
   stage: deploy
   needs:
     - build-backend-code-job
+    - upload-backend-release
     - semgrep-sast
     - sonarqube-backend-sast
   before_script:
@@ -110,11 +111,12 @@ deploy-backend-release:
   environment:
     name: production
     url: http://${DEV_HOST}
+  when: manual
 
 telegram-notification-backend:
   stage: notify
   needs:
-    - build-backend-code-job
+    - deploy-backend-release
   only:
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
@@ -122,5 +124,5 @@ telegram-notification-backend:
    - >
      curl -X POST
      -H "Content-Type: application/json"
-     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     --data '{"chat_id": "-1002692700111", "text": "Backend deploy complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage

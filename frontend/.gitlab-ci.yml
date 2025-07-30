@@ -2,6 +2,7 @@ stages:
   - build
   - release
   - test
+  - deploy
   - notify
 
 variables:
@@ -64,10 +65,17 @@ sonarqube-frontend-sast:
   cache:
     policy: pull-push
 
+deploy-frontend-release:
+  stage: deploy
+  needs:
+    - build-frontend-code-job
+    - upload-frontend-release
+    - sonarqube-frontend-sast
+
 telegram-notification-frontend:
   stage: notify
   needs:
-    - build-frontend-code-job
+    - deploy-frontend-release
   only:
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
@@ -75,5 +83,5 @@ telegram-notification-frontend:
     - >
       curl -X POST
       -H "Content-Type: application/json"
-      --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_FRONTEND_JOB_ID"'/artifacts/download"}'
+      --data '{"chat_id": "-1002692700111", "text": "Frontend deploy complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_FRONTEND_JOB_ID"'/artifacts/download"}'
       https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
