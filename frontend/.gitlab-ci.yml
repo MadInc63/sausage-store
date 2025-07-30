@@ -71,6 +71,8 @@ deploy-frontend-release:
     - build-frontend-code-job
     - upload-frontend-release
     - sonarqube-frontend-sast
+  script:
+    - id
 
 telegram-notification-frontend:
   stage: notify
