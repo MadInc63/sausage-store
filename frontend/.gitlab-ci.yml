@@ -45,6 +45,8 @@ upload-frontend-release:
 
 sonarqube-frontend-sast:
   stage: test
+  needs:
+    - build-frontend-code-job
   image: sonarsource/sonar-scanner-cli:latest
   variables:
     SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
@@ -59,18 +61,16 @@ sonarqube-frontend-sast:
       -Dsonar.qualitygate.wait=true
       -Dsonar.exclusions=**/node_modules/**
   allow_failure: false
-  needs:
-    - build-frontend-code-job
   cache:
     policy: pull-push
 
 telegram-notification-frontend:
   stage: notify
+  needs:
+    - build-frontend-code-job
   only:
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
-  needs:
-    - build-frontend-code-job
   script:
     - >
       curl -X POST

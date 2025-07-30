@@ -20,67 +20,73 @@ cache:
     - .m2/repository/
     - backend/target/
 
-#build-backend-code-job:
-#  stage: build
-#  before_script:
-#  script:
-#    - cd backend
-#    - >
-#      mvn package $MAVEN_CLI_OPTS
-#      -s settings.xml
-#      -Dversion.application=${VERSION}
-#    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
-#  artifacts:
-#    paths:
-#      - backend/target/sausage-store-${VERSION}.jar
-#    reports:
-#      dotenv: build.env
-#  cache:
-#    policy: push
+build-backend-code-job:
+  stage: build
+  before_script:
+  script:
+    - cd backend
+    - >
+      mvn package $MAVEN_CLI_OPTS
+      -s settings.xml
+      -Dversion.application=${VERSION}
+    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+  artifacts:
+    paths:
+      - backend/target/sausage-store-${VERSION}.jar
+    reports:
+      dotenv: build.env
+  cache:
+    policy: push
 
-#upload-backend-release:
-#  stage: release
-#  needs:
-#    - build-backend-code-job
-#  script:
-#    - cd backend
-#    - >
-#      mvn deploy $MAVEN_CLI_OPTS -DskipTests
-#      -s settings.xml
-#      -Dversion.application=${VERSION}
-#      -Dmaven.repo.local=${MAVEN_REPO_PATH}
-#  cache:
-#    policy: pull
+upload-backend-release:
+  stage: release
+  needs:
+    - build-backend-code-job
+  script:
+    - cd backend
+    - >
+      mvn deploy $MAVEN_CLI_OPTS -DskipTests
+      -s settings.xml
+      -Dversion.application=${VERSION}
+      -Dmaven.repo.local=${MAVEN_REPO_PATH}
+  cache:
+    policy: pull
 
-#semgrep-sast:
-#  stage: test
-#  variables:
-#    COMPILE: "false"
-#    SAST_JAVA_VERSION: 11
+semgrep-sast:
+  stage: test
+  needs:
+    - build-backend-code-job
+  variables:
+    COMPILE: "false"
+    SAST_JAVA_VERSION: 11
 
-#sonarqube-backend-sast:
-#  stage: test
-#  image: maven:3.8-openjdk-16
-#  variables:
-#    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
-#    GIT_DEPTH: 0
-#  script:
-#    - cd backend
-#    - mvn verify sonar:sonar $MAVEN_CLI_OPTS
-#      -s settings.xml
-#      -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
-#      -Dsonar.host.url=${SONARQUBE_URL}
-#      -Dsonar.login=${SONAR_LOGIN_BACK}
-#      -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
-#      -Dsonar.qualitygate.wait=true
-#  allow_failure: false
-#  needs:
-#    - build-backend-code-job
-#  cache:
-#    policy: pull
+sonarqube-backend-sast:
+  stage: test
+  needs:
+    - build-backend-code-job
+  image: maven:3.8-openjdk-16
+  variables:
+    SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
+    GIT_DEPTH: 0
+  script:
+    - cd backend
+    - mvn verify sonar:sonar $MAVEN_CLI_OPTS
+      -s settings.xml
+      -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
+      -Dsonar.host.url=${SONARQUBE_URL}
+      -Dsonar.login=${SONAR_LOGIN_BACK}
+      -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
+      -Dsonar.qualitygate.wait=true
+  allow_failure: false
+  cache:
+    policy: pull
 
-backend-deploy:
+deploy-backend-release:
   stage: deploy
+  needs:
+    - build-backend-code-job
+    - semgrep-sast
+    - sonarqube-backend-sast
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
@@ -101,17 +107,20 @@ backend-deploy:
       export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
       export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
       setsid /bin/bash -s" < ./backend/deploy.sh
+  environment:
+    name: production
+    url: http://${DEV_HOST}
 
-#telegram-notification-backend:
-#  stage: notify
-#  only:
-#    variables:
-#      - $CI_COMMIT_MESSAGE =~ /send notification/
-#  needs:
-#    - build-backend-code-job
-#  script:
-#   - >
-#     curl -X POST
-#     -H "Content-Type: application/json"
-#     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
-#     https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+telegram-notification-backend:
+  stage: notify
+  needs:
+    - build-backend-code-job
+  only:
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /send notification/
+  script:
+   - >
+     curl -X POST
+     -H "Content-Type: application/json"
+     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage

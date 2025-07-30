@@ -1,5 +1,6 @@
 [Unit]
-Description=Sausage-store
+Description=Sausage Store Backend Service
+After=network.target
 
 [Service]
 User=jarservice
