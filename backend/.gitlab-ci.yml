@@ -89,9 +89,6 @@ back-deploy:
     - chmod 600 ~/.ssh
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - cat ~/.ssh/known_hosts
-    - ls -la ~/.ssh/
-    - sudo grep -E "PubkeyAuthentication|AuthorizedKeysFile" /etc/ssh/sshd_config
   script:
     - ssh ${DEV_USER}@${DEV_HOST} "id" 
 
