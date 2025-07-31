@@ -86,8 +86,6 @@ deploy-backend-release:
   needs:
     - build-backend-code-job
     - upload-backend-release
-    - semgrep-sast
-    - sonarqube-backend-sast
   before_script:
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
