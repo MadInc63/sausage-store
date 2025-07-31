@@ -7,7 +7,7 @@ Type=simple
 User=backend
 Group=backend
 WorkingDirectory=/opt/sausage-store/bin
-ExecStart=/usr/bin/java -jar sausage-store.jar
+ExecStart=/usr/lib/jvm/java-16-openjdk-amd64/bin/java -jar sausage-store.jar
 Environment=REPORT_PATH=/var/sausage-store/reports
 Environment=LOG_PATH=/var/sausage-store/logs
 Restart=always
