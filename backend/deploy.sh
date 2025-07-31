@@ -1,7 +1,7 @@
 #! /bin/bash
 set -xe
 
-sudo cp -rf backend.service /etc/systemd/system/backend.service
+sudo cp -rf sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
 
 sudo mkdir -p /opt/sausage-store/bin
 sudo chown -R ${DEV_USER}:${DEV_USER} /opt/sausage-store/bin
