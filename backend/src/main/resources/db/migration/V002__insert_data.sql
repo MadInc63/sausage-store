@@ -84,7 +84,7 @@ INSERT INTO orders (
 SELECT
     i,
     (ARRAY['pending', 'shipped', 'cancelled'])[FLOOR(RANDOM() * 3 + 1)],
-    DATEADD('DAY', -FLOOR(RANDOM() * 90), CURRENT_DATE)
+    CURRENT_DATE - FLOOR(RANDOM() * 90)
 FROM generate_series(1, 10000000) AS s(i);
 
 INSERT INTO order_product (
