@@ -29,7 +29,6 @@ build-backend-code-job:
       mvn package $MAVEN_CLI_OPTS
       -s settings.xml
       -Dversion.application=${VERSION}
-      -Dspring.flyway.enabled=false
     - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
   artifacts:
     paths:
@@ -78,7 +77,6 @@ sonarqube-backend-sast:
       -Dsonar.login=${SONAR_LOGIN_BACK}
       -Dsonar.projectName=${CI_PROJECT_NAME}_BACKEND
       -Dsonar.qualitygate.wait=true
-      -Dspring.flyway.enabled=false
   allow_failure: false
   cache:
     policy: pull
