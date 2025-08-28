@@ -23,10 +23,11 @@ cache:
 build-backend-code-job:
   stage: build
   before_script:
+    - apt-get update && apt-get install -y gettext-base
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
-    - sed -i -e "s/\${PSQL_USER}/$(echo $PSQL_USER | sed 's/[\/&]/\\&/g')/g" -e "s/\${PSQL_PASSWORD}/$(echo $PSQL_PASSWORD | sed 's/[\/&]/\\&/g')/g" src/main/resources/application.properties
+    - envsubst < src/main/resources/application.properties.template > src/main/resources/application.properties
     - cat src/main/resources/application.properties
     - >
       mvn package ${MAVEN_CLI_OPTS}
