@@ -30,6 +30,7 @@ build-backend-code-job:
       mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dversion.application=${VERSION}
+      -DPSQL_USER=${PSQL_USER} -DPSQL_PASSWORD=${PSQL_PASSWORD}
     - echo "BUILD_BACKEND_JOB_ID=${CI_JOB_ID}" >> "${CI_PROJECT_DIR}/build.env"
   artifacts:
     paths:
