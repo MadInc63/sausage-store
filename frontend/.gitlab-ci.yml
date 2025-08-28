@@ -19,13 +19,13 @@ cache:
 build-frontend-code-job:
   stage: build
   before_script:
-    - mkdir -p "$NPM_CACHE_DIR"
-    - npm config set cache "$NPM_CACHE_DIR" --global
+    - mkdir -p "${NPM_CACHE_DIR}"
+    - npm config set cache "${NPM_CACHE_DIR}" --global
   script:        
     - cd frontend
     - npm ci --cache .npm --prefer-offline
     - npm run build
-    - echo "BUILD_FRONTEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+    - echo "BUILD_FRONTEND_JOB_ID=${CI_JOB_ID}" >> "${CI_PROJECT_DIR}/build.env"
   artifacts:
     paths:
       - frontend/dist/frontend

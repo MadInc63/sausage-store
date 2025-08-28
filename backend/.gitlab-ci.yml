@@ -26,11 +26,12 @@ build-backend-code-job:
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
+    - sudo sed -i -e "s/\${PSQL_USER}/${PSQL_USER}/g" -e "s/\${PSQL_PASSWORD}/${PSQL_PASSWORD}/g" src/main/resources/application.properties
     - >
-      mvn package $MAVEN_CLI_OPTS
+      mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dversion.application=${VERSION}
-    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+    - echo "BUILD_BACKEND_JOB_ID=${CI_JOB_ID}" >> "${CI_PROJECT_DIR}/build.env"
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
