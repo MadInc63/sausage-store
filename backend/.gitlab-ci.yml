@@ -23,11 +23,10 @@ cache:
 build-backend-code-job:
   stage: build
   before_script:
-    - apt-get update && apt-get install -y gettext-base
+    - /bin/bash backend/before_script.sh
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
-    - envsubst < src/main/resources/application.properties.template > src/main/resources/application.properties
     - >
       mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
