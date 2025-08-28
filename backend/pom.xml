@@ -117,7 +117,7 @@
                 <version>3.3.0</version>
                 <configuration>
                     <delimiters>
-                        <delimiter>${*}</delimiter>
+                        <delimiter>@</delimiter>
                     </delimiters>
                     <useDefaultDelimiters>false</useDefaultDelimiters>
                 </configuration>
