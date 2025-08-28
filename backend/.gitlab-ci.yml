@@ -27,10 +27,10 @@ build-backend-code-job:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
     - >
-      mvn package $MAVEN_CLI_OPTS
+      mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dversion.application=${VERSION}
-    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+    - echo "BUILD_BACKEND_JOB_ID=${CI_JOB_ID}" >> "${CI_PROJECT_DIR}/build.env"
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
@@ -46,7 +46,7 @@ upload-backend-release:
   script:
     - cd backend
     - >
-      mvn deploy $MAVEN_CLI_OPTS -DskipTests
+      mvn deploy ${MAVEN_CLI_OPTS} -DskipTests
       -s settings.xml
       -Dversion.application=${VERSION}
       -Dmaven.repo.local=${MAVEN_REPO_PATH}
@@ -72,7 +72,7 @@ sonarqube-backend-sast:
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
-    - mvn verify sonar:sonar $MAVEN_CLI_OPTS
+    - mvn verify sonar:sonar ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
       -Dsonar.host.url=${SONARQUBE_URL}
@@ -124,5 +124,5 @@ telegram-notification-backend:
    - >
      curl -X POST
      -H "Content-Type: application/json"
-     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_BACKEND_JOB_ID}"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
