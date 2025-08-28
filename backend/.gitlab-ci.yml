@@ -28,7 +28,6 @@ build-backend-code-job:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
     - envsubst < src/main/resources/application.properties.template > src/main/resources/application.properties
-    - cat src/main/resources/application.properties
     - >
       mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
