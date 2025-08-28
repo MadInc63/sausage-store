@@ -26,7 +26,7 @@ build-backend-code-job:
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
-    - sed -i -e "s/\${PSQL_USER}/${PSQL_USER}/g" -e "s/\${PSQL_PASSWORD}/${PSQL_PASSWORD}/g" src/main/resources/application.properties
+    - sed -i -e "s/\${PSQL_USER}/$(echo $PSQL_USER | sed 's/[\/&]/\\&/g')/g" -e "s/\${PSQL_PASSWORD}/$(echo $PSQL_PASSWORD | sed 's/[\/&]/\\&/g')/g" src/main/resources/application.properties
     - >
       mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
