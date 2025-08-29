@@ -22,7 +22,6 @@ cache:
 
 build-backend-code-job:
   stage: build
-  before_script:
   script:
     - export SPRING_FLYWAY_ENABLED=false
     - cd backend
@@ -89,6 +88,7 @@ deploy-backend-release:
     - build-backend-code-job
     - upload-backend-release
   before_script:
+    - apt-get update && apt-get install gettext -y
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
     - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add -
@@ -97,6 +97,7 @@ deploy-backend-release:
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
+    - envsubst < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
@@ -107,6 +108,8 @@ deploy-backend-release:
       export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}";
       export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
       export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
+      export "PSQL_USER=${PSQL_USER}";
+      export "PSQL_PASSWORD=${PSQL_PASSWORD}";
       setsid /bin/bash -s" < ./backend/deploy.sh
   environment:
     name: production

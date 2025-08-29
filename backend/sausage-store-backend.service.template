@@ -6,6 +6,8 @@ After=network.target
 Type=simple
 User=backend
 Group=backend
+Environment=SPRING_DATASOURCE_USERNAME=$PSQL_USER
+Environment=SPRING_DATASOURCE_PASSWORD=$PSQL_PASSWORD
 WorkingDirectory=/opt/sausage-store/bin
 ExecStart=/usr/lib/jvm/java-16-openjdk-amd64/bin/java -jar sausage-store.jar
 Environment=REPORT_PATH=/var/sausage-store/reports

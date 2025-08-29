@@ -15,7 +15,7 @@ tar -xzf sausage-store-${VERSION}.tar.gz
 sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 
 sudo rm /etc/nginx/conf.d/sausage-store-frontend.conf
-sudo sed -i "s/\${DEV_HOST}/${DEV_HOST}/g" sausage-store-frontend.conf
+sudo envsubst < sausage-store-frontend.conf.template > sausage-store-frontend.conf
 sudo cp -f sausage-store-frontend.conf /etc/nginx/conf.d/
 sudo nginx -t
 sudo systemctl restart nginx
