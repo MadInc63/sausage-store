@@ -22,14 +22,14 @@ cache:
 
 build-backend-code-job:
   stage: build
-  before_script:
   script:
+    - export SPRING_FLYWAY_ENABLED=false
     - cd backend
     - >
-      mvn package $MAVEN_CLI_OPTS
+      mvn package ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dversion.application=${VERSION}
-    - echo "BUILD_BACKEND_JOB_ID=$CI_JOB_ID" >> "$CI_PROJECT_DIR/build.env"
+    - echo "BUILD_BACKEND_JOB_ID=${CI_JOB_ID}" >> "${CI_PROJECT_DIR}/build.env"
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
@@ -45,7 +45,7 @@ upload-backend-release:
   script:
     - cd backend
     - >
-      mvn deploy $MAVEN_CLI_OPTS -DskipTests
+      mvn deploy ${MAVEN_CLI_OPTS} -DskipTests
       -s settings.xml
       -Dversion.application=${VERSION}
       -Dmaven.repo.local=${MAVEN_REPO_PATH}
@@ -69,8 +69,9 @@ sonarqube-backend-sast:
     SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
     GIT_DEPTH: 0
   script:
+    - export SPRING_FLYWAY_ENABLED=false
     - cd backend
-    - mvn verify sonar:sonar $MAVEN_CLI_OPTS
+    - mvn verify sonar:sonar ${MAVEN_CLI_OPTS}
       -s settings.xml
       -Dsonar.projectKey=${SONAR_PROJECT_KEY_BACK}
       -Dsonar.host.url=${SONARQUBE_URL}
@@ -87,6 +88,7 @@ deploy-backend-release:
     - build-backend-code-job
     - upload-backend-release
   before_script:
+    - apt-get update && apt-get install gettext -y
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
     - eval $(ssh-agent -s)
     - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add -
@@ -95,6 +97,7 @@ deploy-backend-release:
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
+    - envsubst < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
@@ -105,6 +108,8 @@ deploy-backend-release:
       export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}";
       export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
       export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
+      export "PSQL_USER=${PSQL_USER}";
+      export "PSQL_PASSWORD=${PSQL_PASSWORD}";
       setsid /bin/bash -s" < ./backend/deploy.sh
   environment:
     name: production
@@ -122,5 +127,5 @@ telegram-notification-backend:
    - >
      curl -X POST
      -H "Content-Type: application/json"
-     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"$CI_PROJECT_URL"'/-/jobs/'"$BUILD_BACKEND_JOB_ID"'/artifacts/download"}'
+     --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_BACKEND_JOB_ID}"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage

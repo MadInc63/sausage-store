@@ -1,6 +1,6 @@
 server {
     listen 80;
-    server_name ${DEV_HOST};
+    server_name $DEV_HOST;
 
     root /var/www-data/dist/frontend;
     index index.html;
@@ -18,8 +18,8 @@ server {
     }
 
     listen 443 ssl; # managed by Certbot
-    ssl_certificate /etc/letsencrypt/live/${DEV_HOST}/fullchain.pem; # managed by Certbot
-    ssl_certificate_key /etc/letsencrypt/live/${DEV_HOST}/privkey.pem; # managed by Certbot
-    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/$DEV_HOST/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$DEV_HOST/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 }
