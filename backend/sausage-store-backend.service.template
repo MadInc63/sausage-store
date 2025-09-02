@@ -8,6 +8,9 @@ Type=simple
 User=backend
 Group=backend
 
+Environment=SPRING_DATASOURCE_USERNAME=$PSQL_USER
+Environment=SPRING_DATASOURCE_PASSWORD=$PSQL_PASSWORD
+
 WorkingDirectory=/opt/sausage-store/bin
 
 Environment=REPORT_PATH=/var/sausage-store/reports
