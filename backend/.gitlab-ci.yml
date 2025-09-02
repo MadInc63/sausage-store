@@ -108,8 +108,6 @@ deploy-backend-release:
       export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}";
       export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
       export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
-      export "PSQL_USER=${PSQL_USER}";
-      export "PSQL_PASSWORD=${PSQL_PASSWORD}";
       setsid /bin/bash -s" < ./backend/deploy.sh
   environment:
     name: production
