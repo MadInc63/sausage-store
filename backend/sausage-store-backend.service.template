@@ -17,6 +17,8 @@ Environment=SPRING_DATASOURCE_URL=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${
 Environment=SPRING_DATASOURCE_USERNAME=$PSQL_USER
 Environment=SPRING_DATASOURCE_PASSWORD=$PSQL_PASSWORD
 
+Environment=SPRING_DATA_MONGODB_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true"
+
 ExecStart=/usr/lib/jvm/java-16-openjdk-amd64/bin/java -jar sausage-store.jar
 
 Restart=always
