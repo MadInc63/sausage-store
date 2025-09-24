@@ -172,7 +172,7 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/deploy_container.sh|ssh ${DEPLOY_USER}@${DEPLOY_HOST} bash
+    - envsubst < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} bash
   environment:
     name: production
     url: http://${DEPLOY_HOST}
