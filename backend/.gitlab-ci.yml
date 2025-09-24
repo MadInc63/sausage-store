@@ -17,8 +17,8 @@ variables:
 cache:
   key: "${CI_JOB_NAME}"
   paths:
-    - ${CI_PROJECT_DIR}/.m2/repository/
-    - ${CI_PROJECT_DIR}/backend/target/
+    - .m2/repository/
+    - backend/target/
 
 build-backend:
   stage: build
@@ -92,7 +92,7 @@ semgrep-sast:
     COMPILE: "false"
     SAST_JAVA_VERSION: 11
 
-sonarqube-sast:
+sonarqube-backend-sast:
   stage: test
   needs:
     - build-backend
@@ -127,6 +127,7 @@ telegram-notification-backend:
      -H "Content-Type: application/json"
      --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_BACKEND_JOB_ID}"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+
 
 build-backend-container:
   stage: build
