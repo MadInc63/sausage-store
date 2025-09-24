@@ -17,8 +17,8 @@ variables:
 cache:
   key: "${CI_JOB_NAME}"
   paths:
-    - $./.m2/repository/
-    - $./backend/target/
+    - ${CI_PROJECT_DIR}/.m2/repository/
+    - ${CI_PROJECT_DIR}/backend/target/
 
 build-backend:
   stage: build
