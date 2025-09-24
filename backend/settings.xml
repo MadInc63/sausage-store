@@ -7,10 +7,10 @@
         </server>
     </servers>
     <mirrors>
-		<mirror>
-			<id>aliyun</id>
-			<mirrorOf>*</mirrorOf>
-			<url>https://maven.aliyun.com/nexus/content/groups/public/</url>
-		</mirror>
+        <mirror>
+	    <id>aliyun</id>
+	    <mirrorOf>*</mirrorOf>
+	    <url>https://maven.aliyun.com/nexus/content/groups/public/</url>
+	</mirror>
     </mirrors>
 </settings>
