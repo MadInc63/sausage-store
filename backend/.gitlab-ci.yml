@@ -37,6 +37,7 @@ build-backend:
       dotenv: build.env
   cache:
     policy: push
+  when: manual
 
 upload-backend:
   stage: release
