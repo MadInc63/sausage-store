@@ -9,5 +9,4 @@ sudo docker run --rm -d -p 8080:8080 --name sausage-backend \
      --env SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}" \
      --env SPRING_DATA_MONGODB_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true" \
      --network=sausage_network \
-     "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION} 
-
+     "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}
