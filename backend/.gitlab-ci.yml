@@ -71,7 +71,7 @@ deploy-backend:
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
-      setsid /bin/bash -s" < ./backend/deploy.sh
+      "setsid /bin/bash -s" < ./backend/deploy.sh
   environment:
     name: production
     url: http://${DEV_HOST}
