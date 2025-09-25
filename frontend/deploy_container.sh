@@ -13,7 +13,7 @@ wait_for_backend() {
     local max_attempts=30
     local timeout=5
 
-    until curl -f -s "$BACKEND_URL" > /dev/null; do
+    until curl -f -s "${BACKEND_URL}" > /dev/null; do
         if [ $attempt -eq $max_attempts ]; then
             echo "The backend failed to start after ${max_attempts} attempts. Aborting."
             exit 1
