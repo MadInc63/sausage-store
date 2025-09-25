@@ -58,6 +58,7 @@ deploy-frontend:
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
+    - envsubst < ./frontend/sausage-store-frontend.conf.template > ./frontend/sausage-store-frontend.conf
     - scp ./frontend/sausage-store-frontend.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-frontend.conf
     - >
       ssh ${DEV_USER}@${DEV_HOST}
