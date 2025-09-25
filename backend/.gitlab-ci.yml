@@ -70,16 +70,7 @@ deploy-backend:
   script:
     - envsubst < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
-    - >
-      ssh ${DEV_USER}@${DEV_HOST}
-      "export "CURRENT_VERSION=${VERSION}";
-      export "VERSION=${VERSION}";
-      export "DEV_HOST=${DEV_HOST}";
-      export "NEXUS_REPO_URL=${NEXUS_REPO_URL}";
-      export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}";
-      export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
-      export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
-      setsid /bin/bash -s" < ./backend/deploy.sh
+    - envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST} "setsid /bin/bash -s"
   environment:
     name: production
     url: http://${DEV_HOST}
@@ -129,7 +120,6 @@ telegram-notification-backend:
      --data '{"chat_id": "-1002692700111", "text": "Backend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_BACKEND_JOB_ID}"'/artifacts/download"}'
      https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
 
-
 build-backend-container:
   stage: build
   image:
@@ -173,7 +163,7 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} bash
+    - envsubst < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "setsid /bin/bash -s"
   environment:
     name: production
     url: http://${DEPLOY_HOST}
