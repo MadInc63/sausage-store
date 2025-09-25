@@ -67,7 +67,7 @@ deploy-backend:
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
+    - envsubst '${DEV_USER},${VERSION},${NEXUS_REPO_USER},${NEXUS_REPO_PASS},${NEXUS_REPO_URL},${NEXUS_REPO_FRONTEND_NAME}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
@@ -171,7 +171,7 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
+    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
     url: http://${DEPLOY_HOST}

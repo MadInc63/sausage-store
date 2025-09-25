@@ -29,7 +29,7 @@ wait_for_backend() {
 
 wait_for_backend
 
-sudo docker run --rm -d -p 80:80 --name sausage-frontend \
+sudo docker run --restart=always -d -p 80:80 --name sausage-frontend \
      --restart=always \
      --network=sausage_network \
      -v "/tmp/${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf" \
