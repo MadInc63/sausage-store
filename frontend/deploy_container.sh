@@ -7,21 +7,21 @@ sudo docker rm -f sausage-frontend || true
 BACKEND_URL="${DEV_HOST}:8080/api/products"
 
 wait_for_backend() {
-    echo "Waiting for backend response ${BACKEND_URL}"
+    echo "Waiting for backend response \${BACKEND_URL}"
 
     local attempt=1
     local max_attempts=30
     local timeout=5
 
-    until curl -f -s "${BACKEND_URL}" > /dev/null; do
-        if [ $attempt -eq $max_attempts ]; then
-            echo "The backend failed to start after ${max_attempts} attempts. Aborting."
+    until curl -f -s "\${BACKEND_URL}" > /dev/null; do
+        if [ \$attempt -eq \$max_attempts ]; then
+            echo "The backend failed to start after \${max_attempts} attempts. Aborting."
             exit 1
         fi
 
-        echo "Attempt ${attempt}/${max_attempts}: Backend unavailable, waiting ${timeout}sec."
-        sleep $timeout
-        attempt=$((attempt + 1))
+        echo "Attempt \${attempt}/\${max_attempts}: Backend unavailable, waiting \${timeout}sec."
+        sleep \$timeout
+        attempt=\$((attempt + 1))
     done
 
     echo "Backend launched successfully."
