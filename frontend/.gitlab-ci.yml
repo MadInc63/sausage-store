@@ -110,3 +110,54 @@ telegram-notification-frontend:
       -H "Content-Type: application/json"
       --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_FRONTEND_JOB_ID}"'/artifacts/download"}'
       https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+
+build-frontend-container:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  script:
+    - echo "test"
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/frontend"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-frontend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
+
+release-frontend-container:
+  stage: release
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
+  needs:
+    - build-frontend-container
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
+
+deploy-frontend-container:
+  stage: deploy
+  image: alpine:3.18
+  needs:
+    - release-frontend-container
+  before_script:
+    - apk update && apk add gettext openssh-client bash
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
+    - scp ./frontend/default.conf ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf
+    - envsubst < ./frontend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
+  environment:
+    name: production
+    url: http://${DEPLOY_HOST}
+  when: manual
