@@ -3,7 +3,7 @@ set -xe
 sudo docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
 sudo docker network create -d bridge sausage_network || true
 sudo docker rm -f sausage-backend || true
-sudo docker run --rm -d --name sausage-backend \
+sudo docker run --rm -d -p 8080:8080 --name sausage-backend \
      --env SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}" \
      --env SPRING_DATASOURCE_USERNAME="${PSQL_USER}" \
      --env SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}" \
