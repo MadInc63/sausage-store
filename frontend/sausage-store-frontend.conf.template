@@ -1,6 +1,6 @@
 server {
     listen 80;
-    server_name $DEV_HOST;
+    server_name ${DEV_HOST};
 
     root /var/www-data/dist/frontend;
     index index.html;
@@ -11,15 +11,15 @@ server {
 
     location /api/ {
         proxy_pass http://localhost:8080/api/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
     }
 
     listen 443 ssl; # managed by Certbot
-    ssl_certificate /etc/letsencrypt/live/$DEV_HOST/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/$DEV_HOST/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/${DEV_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DEV_HOST}/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 }
