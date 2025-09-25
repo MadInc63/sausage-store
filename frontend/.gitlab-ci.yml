@@ -156,8 +156,8 @@ deploy-frontend-container:
   script:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
     - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf
-    - envsubst < ./frontend/deploy_container.sh
-    - cat ./frontend/deploy_container.sh
+    - envsubst < ./frontend/deploy_container.sh > ./frontend/deploy_container.sh.new
+    - cat ./frontend/deploy_container.sh.new
     - envsubst < ./frontend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
