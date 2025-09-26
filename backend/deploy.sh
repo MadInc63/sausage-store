@@ -10,4 +10,4 @@ sudo cp ./sausage-store.jar /opt/sausage-store/bin/sausage-store.jar||true
 
 sudo cp -rf sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
 sudo systemctl daemon-reload
-sudo systemctl restart sausage-store-backend
+sudo systemctl reload-or-restart sausage-store-backend
