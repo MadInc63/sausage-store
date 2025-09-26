@@ -17,4 +17,4 @@ sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 sudo rm -f /etc/nginx/conf.d/sausage-store-frontend.conf
 sudo cp -f sausage-store-frontend.conf /etc/nginx/conf.d/
 sudo nginx -t
-sudo systemctl restart nginx
+sudo systemctl reload-or-restart nginx
