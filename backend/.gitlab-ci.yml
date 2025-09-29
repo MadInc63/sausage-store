@@ -174,9 +174,9 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - vault token lookup
-    - vault auth lis
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT)"
+    - vault token lookup
+    - vault auth list
     - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
     - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
