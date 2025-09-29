@@ -32,5 +32,5 @@ wait_for_backend
 sudo docker run --restart=always -d -p 80:80 --name sausage-frontend \
      --restart=always \
      --network=sausage_network \
-     -v "/tmp/${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf" \
+     -v "/tmp${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf" \
      "${CI_REGISTRY_IMAGE}"/sausage-frontend:${VERSION}
