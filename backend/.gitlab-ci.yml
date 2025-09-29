@@ -174,12 +174,9 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
 
-
-
     - echo "VAULT_ADDR: ${VAULT_ADDR}"
     - echo "CI_JOB_JWT length: ${#CI_JOB_JWT}"
     - echo "CI_PROJECT_PATH: ${CI_PROJECT_PATH}"
-    # Проверка доступности Vault
     - curl -s ${VAULT_ADDR}/v1/sys/health || echo "Vault unavailable"
 
   script:
