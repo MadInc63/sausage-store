@@ -181,23 +181,6 @@ deploy-backend-container:
     - echo "CI_PROJECT_PATH: ${CI_PROJECT_PATH}"
     # Проверка доступности Vault
     - curl -s ${VAULT_ADDR}/v1/sys/health || echo "Vault unavailable"
-    # Попытка логина с подробным выводом
-    - |
-      vault write -format=json auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT > vault_login_result.json
-      cat vault_login_result.json
-      export VAULT_TOKEN=$(jq -r '.auth.client_token' vault_login_result.json)
-      echo "VAULT_TOKEN length: ${#VAULT_TOKEN}"
-    # Получение секретов
-    - |
-      if [ -n "${VAULT_TOKEN}" ]; then
-        export PSQL_USER=$(vault kv get -field=spring.datasource.username secret/sausage-store)
-        export PSQL_PASSWORD=$(vault kv get -field=spring.datasource.password secret/sausage-store)
-        echo "PSQL_USER: ${PSQL_USER}"
-        echo "PSQL_PASSWORD length: ${#PSQL_PASSWORD}"
-      else
-        echo "Failed to get VAULT_TOKEN"
-        exit 1
-      fi
 
   script:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT)"
