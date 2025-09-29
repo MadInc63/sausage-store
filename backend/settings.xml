@@ -7,10 +7,27 @@
         </server>
     </servers>
     <mirrors>
-		<mirror>
-			<id>aliyun</id>
-			<mirrorOf>*</mirrorOf>
-			<url>https://maven.aliyun.com/nexus/content/groups/public/</url>
-		</mirror>
+        <mirror>
+	    <id>aliyun</id>
+	    <mirrorOf>*</mirrorOf>
+	    <url>https://maven.aliyun.com/nexus/content/groups/public/</url>
+	</mirror>
+        <mirror>
+            <id>central</id>
+            <name>Central Repository</name>
+            <url>https://repo.maven.apache.org/maven2</url>
+            <mirrorOf>central</mirrorOf>
+        </mirror>
     </mirrors>
+    <profiles>
+        <profile>
+            <id>default</id>
+            <repositories>
+                <repository>
+                    <id>central</id>
+                    <url>https://repo.maven.apache.org/maven2</url>
+                </repository>
+            </repositories>
+        </profile>
+    </profiles>
 </settings>
