@@ -175,6 +175,7 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
+    - echo $CI_JOB_JWT | base64
     - JWT_TOKEN=$(cat $CI_JOB_JWT_FILE)
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$JWT_TOKEN)"
     - vault token lookup
