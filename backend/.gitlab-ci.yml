@@ -174,7 +174,8 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - echo $CI_JOB_JWT
+    - echo $VAULT_ADDR
+    - vault write auth/jwt/login jwt=$CI_JOB_JWT
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT)"
     - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
@@ -183,4 +184,3 @@ deploy-backend-container:
     name: production
     url: http://${DEPLOY_HOST}
   when: manual
-
