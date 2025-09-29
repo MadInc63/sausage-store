@@ -12,11 +12,11 @@ variables:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - frontend/node_modules/
-    - .npm/
-    - .sonar/cache
+    - ${CI_PROJECT_DIR}/frontend/node_modules/
+    - ${CI_PROJECT_DIR}/.npm/
+    - ${CI_PROJECT_DIR}/.sonar/cache
 
-build-frontend-code-job:
+build-frontend:
   stage: build
   before_script:
     - mkdir -p "${NPM_CACHE_DIR}"
@@ -32,10 +32,10 @@ build-frontend-code-job:
     reports:
       dotenv: build.env
 
-upload-frontend-release:
+upload-frontend:
   stage: release
   needs:
-    - build-frontend-code-job
+    - build-frontend
   script:
     - cd frontend/dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
@@ -44,10 +44,42 @@ upload-frontend-release:
       --upload-file sausage-store-${VERSION}.tar.gz
       ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
+deploy-frontend:
+  stage: deploy
+  needs:
+    - build-frontend
+    - upload-frontend
+  before_script:
+    - apt-get update && apt-get install gettext -y
+    - command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )
+    - eval $(ssh-agent -s)
+    - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 600 ~/.ssh
+    - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - envsubst '${DEV_HOST}' < ./frontend/sausage-store-frontend.conf.template > ./frontend/sausage-store-frontend.conf
+    - scp ./frontend/sausage-store-frontend.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-frontend.conf
+    - >
+      ssh ${DEV_USER}@${DEV_HOST}
+      "export "CURRENT_VERSION=${VERSION}";
+      export "VERSION=${VERSION}";
+      export "DEV_HOST=${DEV_HOST}";
+      export "NEXUS_REPO_URL=${NEXUS_REPO_URL}";
+      export "NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}";
+      export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
+      export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
+      setsid /bin/bash -s" < ./frontend/deploy.sh
+  environment:
+    name: production
+    url: http://${DEV_HOST}
+  when: manual
+
 sonarqube-frontend-sast:
   stage: test
   needs:
-    - build-frontend-code-job
+    - build-frontend
   image: sonarsource/sonar-scanner-cli:latest
   variables:
     SONAR_USER_HOME: ${CI_PROJECT_DIR}/.sonar
@@ -65,40 +97,10 @@ sonarqube-frontend-sast:
   cache:
     policy: pull-push
 
-deploy-frontend-release:
-  stage: deploy
-  needs:
-    - build-frontend-code-job
-    - upload-frontend-release
-  before_script:
-    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 600 ~/.ssh
-    - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
-  script:
-    - scp ./frontend/sausage-store-frontend.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-frontend.conf
-    - >
-      ssh ${DEV_USER}@${DEV_HOST}
-      "export "CURRENT_VERSION=${VERSION}";
-      export "VERSION=${VERSION}";
-      export "DEV_HOST=${DEV_HOST}";
-      export "NEXUS_REPO_URL=${NEXUS_REPO_URL}";
-      export "NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}";
-      export "NEXUS_REPO_USER=${NEXUS_REPO_USER}";
-      export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}";
-      setsid /bin/bash -s" < ./frontend/deploy.sh
-  environment:
-    name: production
-    url: http://${DEV_HOST}
-  when: manual
-
 telegram-notification-frontend:
   stage: notify
   needs:
-    - build-frontend-code-job
+    - build-frontend
   only:
     variables:
       - $CI_COMMIT_MESSAGE =~ /send notification/
@@ -108,3 +110,54 @@ telegram-notification-frontend:
       -H "Content-Type: application/json"
       --data '{"chat_id": "-1002692700111", "text": "Frontend build complete, run deploy manually, download artifacts: '"${CI_PROJECT_URL}"'/-/jobs/'"${BUILD_FRONTEND_JOB_ID}"'/artifacts/download"}'
       https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+
+build-frontend-container:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  script:
+    - echo "test"
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/frontend"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-frontend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
+
+release-frontend-container:
+  stage: release
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
+  needs:
+    - build-frontend-container
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
+
+deploy-frontend-container:
+  stage: deploy
+  image: alpine:3.18
+  needs:
+    - release-frontend-container
+  before_script:
+    - apk update && apk add gettext openssh-client bash
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp/${CI_PROJECT_DIR}/frontend/"
+    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/tmp/${CI_PROJECT_DIR}/frontend/default.conf
+    - envsubst '${DEV_HOST},${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_PROJECT_DIR},${CI_REGISTRY_IMAGE}' < ./frontend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
+  environment:
+    name: production
+    url: http://${DEPLOY_HOST}
+  when: manual
