@@ -175,7 +175,6 @@ deploy-backend-container:
     - chmod 644 ~/.ssh/known_hosts
     - echo "VAULT_ADDR: ${VAULT_ADDR}"
     - echo "CI_JOB_JWT length: ${CI_JOB_JWT}"
-    - echo "CI_PROJECT_PATH: ${CI_PROJECT_PATH}"
     - curl -s ${VAULT_ADDR}/v1/sys/health || echo "Vault unavailable"
   script:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=$CI_JOB_JWT)"
