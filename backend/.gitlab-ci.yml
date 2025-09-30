@@ -72,7 +72,7 @@ deploy-backend:
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
     - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
     - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
-    - envsubst '${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
+    - envsubst '${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI},${VAULT_TOKEN}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
