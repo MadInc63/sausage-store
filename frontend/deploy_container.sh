@@ -27,7 +27,7 @@ wait_for_backend() {
     echo "Backend launched successfully."
 }
 
-wait_for_backend
+#wait_for_backend
 
 sudo docker run -d -p 80:80 --name sausage-frontend \
      --restart=always \
