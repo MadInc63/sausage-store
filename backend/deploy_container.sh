@@ -8,9 +8,9 @@ vault kv get -field=spring.datasource.password secret/sausage-store
 echo "$(vault kv get -field=spring.datasource.username secret/sausage-store)"
 
 sudo docker run --restart=always -d -p 8080:8080 --name sausage-backend \
-     --env SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}" \
+     --env SPRING_DATASOURCE_URL="${PSQL_URL}" \
      --env SPRING_DATASOURCE_USERNAME="${PSQL_USER}" \
      --env SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}" \
-     --env SPRING_DATA_MONGODB_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true" \
+     --env SPRING_DATA_MONGODB_URI="${MONGODB_URI}" \
      --network=sausage_network \
      "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}

@@ -70,7 +70,9 @@ deploy-backend:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=${CI_JOB_JWT})"
     - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
-    - envsubst '${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
+    - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
+    - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
+    - envsubst '${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
@@ -177,7 +179,9 @@ deploy-backend-container:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=${CI_JOB_JWT})"
     - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
-    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
+    - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
+    - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
+    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
     url: http://${DEPLOY_HOST}
