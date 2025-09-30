@@ -5,7 +5,6 @@ sudo docker network create -d bridge sausage_network || true
 sudo docker rm -f sausage-backend || true
 vault kv get -field=spring.datasource.username secret/sausage-store
 vault kv get -field=spring.datasource.password secret/sausage-store
-echo "$(vault kv get -field=spring.datasource.username secret/sausage-store)"
 
 sudo docker run --restart=always -d -p 8080:8080 --name sausage-backend \
      --env SPRING_DATASOURCE_URL="${PSQL_URL}" \
