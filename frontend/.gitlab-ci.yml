@@ -155,8 +155,7 @@ deploy-frontend-container:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp${CI_PROJECT_DIR}/frontend/"
-    - ssh ${DEV_USER}@${DEV_HOST} "rm -f /tmp${CI_PROJECT_DIR}/frontend/default.conf"
-    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:"/tmp${CI_PROJECT_DIR}/frontend/default.conf"
+    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:"/tmp${CI_PROJECT_DIR}/frontend/"
     - envsubst '${DEV_HOST},${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_PROJECT_DIR},${CI_REGISTRY_IMAGE}' < ./frontend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
