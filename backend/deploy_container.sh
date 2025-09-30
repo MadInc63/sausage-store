@@ -9,7 +9,5 @@ sudo docker run --restart=always -d -p 8080:8080 --name sausage-backend \
      --env SPRING_DATASOURCE_USERNAME="${PSQL_USER}" \
      --env SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}" \
      --env SPRING_DATA_MONGODB_URI="${MONGODB_URI}" \
-     --env REPORT_PATH="/app/logs" \
-     --env LOG_PATH="/app/logs" \
      --network=sausage_network \
      "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}
