@@ -182,8 +182,6 @@ deploy-backend-container:
     - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
     - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
     - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
-    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI}' < ./backend/deploy_container.sh > ./backend/deploy_container.sh.new
-    - cat ./backend/deploy_container.sh.new
     - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
