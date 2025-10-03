@@ -54,12 +54,12 @@ upload-backend:
 
 deploy-backend:
   stage: deploy
+  image: vault:1.11.3
   needs:
     - build-backend
     - upload-backend
   before_script:
-    - apt-get update && apt-get install gettext -y
-    - command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )
+    - apk update && apk add gettext openssh-client
     - eval $(ssh-agent -s)
     - echo "${SSH_PRIVATE_KEY}" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
@@ -67,7 +67,12 @@ deploy-backend:
     - echo "${SSH_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst '${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=${CI_JOB_JWT})"
+    - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
+    - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
+    - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
+    - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
+    - envsubst '${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI},${VAULT_TOKEN}' < ./backend/sausage-store-backend.service.template > ./backend/sausage-store-backend.service
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - >
       ssh ${DEV_USER}@${DEV_HOST}
@@ -159,7 +164,7 @@ release-backend-container:
 
 deploy-backend-container:
   stage: deploy
-  image: alpine:3.18
+  image: vault:1.11.3
   needs:
     - release-backend-container
   before_script:
@@ -171,9 +176,13 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_HOST},${PSQL_PORT},${PSQL_DBNAME},${PSQL_USER},${PSQL_PASSWORD},${MONGO_USER},${MONGO_PASSWORD},${MONGO_HOST},${MONGO_PORT},${MONGO_DATABASE}' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=${CI_JOB_JWT})"
+    - export PSQL_USER="$(vault kv get -field=spring.datasource.username secret/sausage-store)"
+    - export PSQL_PASSWORD="$(vault kv get -field=spring.datasource.password secret/sausage-store)"
+    - export PSQL_URL="$(vault kv get -field=spring.datasource.url secret/sausage-store)"
+    - export MONGODB_URI="$(vault kv get -field=spring.data.mongodb.uri secret/sausage-store)"
+    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI},${VAULT_TOKEN} ' < ./backend/deploy_container.sh|ssh ${DEV_USER}@${DEV_HOST} "/bin/bash -s"
   environment:
     name: production
     url: http://${DEPLOY_HOST}
   when: manual
-
