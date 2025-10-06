@@ -23,6 +23,7 @@ build-backend-report:
   before_script:
     - cd backend-report/app
     - python -m venv venv
+    - ls
     - source venv/bin/activate
   script:
     - pip install -r requirements.txt
