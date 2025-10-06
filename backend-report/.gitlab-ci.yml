@@ -15,9 +15,7 @@ build-backend-report:
   stage: build
   image: python:3.9
   before_script:
-    - ls
-    - cd backend-report
-    - ls
+    - cd backend-report/app
     - pip install virtualenv
     - virtualenv venv
     - source venv/bin/activate
@@ -42,7 +40,7 @@ test-backend-report:
   stage: test
   image: python:3.9
   before_script:
-    - cd backend-report
+    - cd backend-report/app
     - source venv/bin/activate
   script:
     - python -m unittest test_app.py
