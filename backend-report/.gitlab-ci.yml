@@ -102,8 +102,6 @@ deploy-backend-report-container:
     name: production
     url: http://${DEV_HOST}
   when: manual
-  dependencies:
-    - release-backend-report
 
 telegram-notification-backend-report:
   stage: notify
