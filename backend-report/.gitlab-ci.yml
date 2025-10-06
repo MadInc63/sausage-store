@@ -39,13 +39,15 @@ build-backend-report:
 test-backend-report:
   stage: test
   image: python:3.9
+  needs:
+  - build-backend-report
   before_script:
     - cd backend-report/app
     - source venv/bin/activate
   script:
     - python -m unittest test_app.py
   dependencies:
-    - build-backend-report
+    build-backend-report
   cache:
     policy: pull
     paths:
