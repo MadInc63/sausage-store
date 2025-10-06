@@ -35,20 +35,6 @@ test-backend-report:
     - pip install -r requirements_backend_report.txt
     - python -m unittest test_app_backend_report.py
 
-semgrep-sast-backend-report:
-  extends: .sast
-  stage: test
-  needs: []
-  variables:
-    SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, frontend, backend"
-    SEARCH_MAX_DEPTH: 4
-  rules:
-    - when: on_success
-  script:
-    - echo "Running Semgrep SAST analysis"
-    - find . -name "*.py" -o -name "*.js" -o -name "*.ts" -o -name "*.java" -o -name "*.go" | head -10
-    - echo "SAST analysis completed"
-
 release-backend-report:
   stage: release
   image: docker:20.10.16
