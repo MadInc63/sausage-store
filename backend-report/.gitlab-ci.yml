@@ -15,47 +15,42 @@ cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
     - backend-report/venv/
+    - backend-report/.pip-cache/
 
 build-backend-report:
   stage: build
   image: python:3.9
   before_script:
     - cd backend-report/app
-    - pip install virtualenv
-    - virtualenv venv
+    - python -m venv venv
     - source venv/bin/activate
   script:
     - pip install -r requirements.txt
     - echo "BUILD_BACKEND_REPORT_JOB_ID=${CI_JOB_ID}" > build.env
   artifacts:
-    paths:
-      - venv/
-      - app.py
-      - requirements.txt
-      - test_app.py
     reports:
       dotenv: build.env
   cache:
     policy: push
     paths:
       - backend-report/venv/
-      - .pip-cache/
+      - backend-report/.pip-cache/
 
 test-backend-report:
   stage: test
   image: python:3.9
   before_script:
     - cd backend-report/app
-    - ls
     - source venv/bin/activate
   script:
     - python -m unittest test_app.py
-  needs:
+  dependencies:
     - build-backend-report
   cache:
     policy: pull
     paths:
       - backend-report/venv/
+      - backend-report/.pip-cache/
 
 build-backend-report-container:
   stage: build
