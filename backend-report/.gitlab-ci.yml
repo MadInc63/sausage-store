@@ -14,8 +14,7 @@ variables:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - backend-report/venv/
-    - backend-report/.pip-cache/
+    - backend-report/
 
 build-backend-report:
   stage: build
@@ -33,8 +32,7 @@ build-backend-report:
   cache:
     policy: push
     paths:
-      - backend-report/venv/
-      - backend-report/.pip-cache/
+      - backend-report/
 
 test-backend-report:
   stage: test
@@ -53,8 +51,7 @@ test-backend-report:
   cache:
     policy: pull
     paths:
-      - backend-report/venv/
-      - backend-report/.pip-cache/
+      - backend-report/
 
 build-backend-report-container:
   stage: build
@@ -65,7 +62,7 @@ build-backend-report-container:
     - echo "test"
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/backend-report"
-      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --dockerfile "${CI_PROJECT_DIR}/backend-report/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}/sausage-backend-report:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
