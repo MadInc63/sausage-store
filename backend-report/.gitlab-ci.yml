@@ -38,7 +38,7 @@ build-backend-report:
   cache:
     policy: push
     paths:
-      - venv/
+      - backend-report/venv/
       - .pip-cache/
 
 test-backend-report:
@@ -55,7 +55,7 @@ test-backend-report:
   cache:
     policy: pull
     paths:
-      - venv/
+      - backend-report/venv/
 
 build-backend-report-container:
   stage: build
