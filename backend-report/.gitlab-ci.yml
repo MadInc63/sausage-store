@@ -11,6 +11,11 @@ include:
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
 
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - backend-report/venv/
+
 build-backend-report:
   stage: build
   image: python:3.9
@@ -19,7 +24,6 @@ build-backend-report:
     - pip install virtualenv
     - virtualenv venv
     - source venv/bin/activate
-    - ls
   script:
     - pip install -r requirements.txt
     - echo "BUILD_BACKEND_REPORT_JOB_ID=${CI_JOB_ID}" > build.env
