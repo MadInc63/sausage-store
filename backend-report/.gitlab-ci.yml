@@ -27,7 +27,7 @@ build-backend-report:
     - pip install -r requirements.txt
     - echo "BUILD_BACKEND_REPORT_JOB_ID=${CI_JOB_ID}" > build.env
 
-test-backend-report:
+unittest-backend-report:
   stage: test
   image: python:3.9
   needs:
