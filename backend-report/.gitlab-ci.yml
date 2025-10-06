@@ -13,43 +13,76 @@ variables:
 
 build-backend-report:
   stage: build
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
+  image: python:3.9
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA ./backend-report
-    - docker push $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA
+    - pip install -r requirements.txt
+    - echo "BUILD_BACKEND_REPORT_JOB_ID=${CI_JOB_ID}" > build.env
   artifacts:
     paths:
-      - backend-report/
+      - venv/
+      - app.py
+      - requirements.txt
+      - test_app.py
     reports:
       dotenv: build.env
+  cache:
+    policy: push
+    paths:
+      - venv/
+      - .pip-cache/
 
 test-backend-report:
   stage: test
   image: python:3.9
-  script:
-    - cd backend-report
-    - pip install -r requirements_backend_report.txt
-    - python -m unittest test_app_backend_report.py
-
-release-backend-report:
-  stage: release
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - source venv/bin/activate
   script:
-    - docker pull $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA
-    - docker tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/sausage-backend-report:$VERSION
-    - docker push $CI_REGISTRY_IMAGE/sausage-backend-report:$VERSION
+    - python -m unittest test_app.py
+  needs:
+    - build-backend-report
+  cache:
+    policy: pull
+    paths:
+      - venv/
 
-deploy-backend-report:
+build-backend-report-container:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  script:
+    - echo "test"
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/backend-report"
+      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-backend-report:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
+
+release-backend-report-container:
+  stage: release
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
+  needs:
+    - build-backend-report-container
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend-report:$CI_COMMIT_SHA $VERSION
+
+deploy-backend-report-container:
   stage: deploy
   image: docker:20.10.16
+  needs:
+    - release-backend-report-container  
   services:
     - docker:20.10.16-dind
   before_script:
