@@ -14,7 +14,7 @@ variables:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - backend-report/
+    - backend-report/venv
 
 build-backend-report:
   stage: build
@@ -32,7 +32,7 @@ build-backend-report:
   cache:
     policy: push
     paths:
-      - backend-report/
+      - backend-report/venv
 
 test-backend-report:
   stage: test
@@ -40,7 +40,6 @@ test-backend-report:
   needs:
     - build-backend-report
   before_script:
-    - ls
     - cd backend-report/app
     - ls
     - source venv/bin/activate
@@ -51,7 +50,7 @@ test-backend-report:
   cache:
     policy: pull
     paths:
-      - backend-report/
+      - backend-report/venv
 
 build-backend-report-container:
   stage: build
