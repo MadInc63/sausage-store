@@ -37,11 +37,11 @@ test-backend-report:
 
 semgrep-sast-backend-report:
   stage: test
+  needs:
+    - build-backend-report
   variables:
     SAST_EXCLUDED_PATHS: "spec, test, tests, tmp, frontend, backend"
     SEARCH_MAX_DEPTH: 4
-  needs:
-    - build-backend-report
 
 release-backend-report:
   stage: release
