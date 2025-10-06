@@ -40,6 +40,7 @@ test-backend-report:
   stage: test
   image: python:3.9
   before_script:
+    - cd backend-report/app
     - ls
     - source venv/bin/activate
   script:
