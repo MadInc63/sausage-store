@@ -26,13 +26,6 @@ build-backend-report:
   script:
     - pip install -r requirements.txt
     - echo "BUILD_BACKEND_REPORT_JOB_ID=${CI_JOB_ID}" > build.env
-  artifacts:
-    reports:
-      dotenv: build.env
-  cache:
-    policy: push
-    paths:
-      - backend-report/app/venv/
 
 test-backend-report:
   stage: test
@@ -45,12 +38,6 @@ test-backend-report:
     - source venv/bin/activate
   script:
     - python -m unittest test_app.py
-  dependencies:
-    - build-backend-report
-  cache:
-    policy: pull
-    paths:
-      - backend-report/app/venv/
 
 build-backend-report-container:
   stage: build
