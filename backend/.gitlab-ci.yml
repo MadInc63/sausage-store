@@ -168,7 +168,7 @@ deploy-backend-container:
   needs:
     - release-backend-container
   before_script:
-     - apk update && apk add docker-compose gettext openssh-client bash
+    - apk update && apk add docker-compose gettext openssh-client bash
     - wget -O /usr/local/bin/vault https://releases.hashicorp.com/vault/1.15.0/vault_1.15.0_linux_amd64.zip
     - chmod +x /usr/local/bin/vault
     - eval $(ssh-agent -s)
