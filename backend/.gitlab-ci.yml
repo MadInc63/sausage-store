@@ -180,7 +180,7 @@ deploy-backend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - export VAULT_HOST=std-ext-021-16.praktikum-services.tech1
+    - export VAULT_HOST=std-ext-021-16.praktikum-services.tech
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=sausage-store jwt=${CI_JOB_JWT})"
     - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI},${VAULT_HOST},${VAULT_TOKEN}' < docker-compose.yml > docker-compose-backend.yml
     - cat docker-compose-backend.yml
