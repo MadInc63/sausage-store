@@ -168,10 +168,9 @@ deploy-backend-container:
   needs:
     - release-backend-container
   before_script:
-    - apk update && apk add docker-compose gettext openssh-client bash wget
-    - wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-    - echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com alpine/3.20/main" | tee /etc/apk/repositories.d/hashicorp.repo
-    - apk update && apk add vault
+     - apk update && apk add docker-compose gettext openssh-client bash
+    - wget -O /usr/local/bin/vault https://releases.hashicorp.com/vault/1.15.0/vault_1.15.0_linux_amd64.zip
+    - chmod +x /usr/local/bin/vault
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
