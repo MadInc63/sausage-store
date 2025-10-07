@@ -29,4 +29,9 @@ replay_pid*
 
 # Env
 **/.env*
+
+# Save
 **/*.save*
+
+# Swp
+**/*.swp*
