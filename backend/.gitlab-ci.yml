@@ -169,7 +169,9 @@ deploy-backend-container:
     - release-backend-container
   before_script:
     - apk update && apk add docker-compose gettext openssh-client bash wget
-    - wget -O /usr/local/bin/vault https://releases.hashicorp.com/vault/1.15.0/vault_1.15.0_linux_amd64
+    - wget -O /usr/local/bin/vault https://hashicorp-releases.yandexcloud.net/vault/1.20.0/vault_1.20.0_linux_amd64.zip
+    - unzip vault_1.20.0_linux_amd64.zip
+    - mv vault /usr/local/bin/
     - chmod +x /usr/local/bin/vault
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
