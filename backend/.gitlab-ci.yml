@@ -168,7 +168,7 @@ deploy-backend-container:
   needs:
     - release-backend-container
   before_script:
-    - apk update && apk add docker-compose gettext openssh-client bash
+    - apk update && apk add docker-compose gettext openssh-client bash vault
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
