@@ -11,8 +11,8 @@ services:
       SPRING_DATASOURCE_USERNAME: ${PSQL_USER}
       SPRING_DATASOURCE_PASSWORD: ${PSQL_PASSWORD}
       SPRING_DATA_MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true
-      LOG_PATH: /usr/src/app/logs
-      REPORT_PATH: /usr/src/app/logs
+      LOG_PATH: /app/logs
+      REPORT_PATH: /app/logs
     networks:
       - sausage-store
     restart: unless-stopped
