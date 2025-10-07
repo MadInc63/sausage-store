@@ -154,6 +154,9 @@ deploy-frontend-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
+    - ls
+    - ls frontend
+    - ls ./frontend
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp${CI_PROJECT_DIR}/frontend/"
     - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:"/tmp${CI_PROJECT_DIR}/frontend/"
     - envsubst '${DEV_HOST},${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_PROJECT_DIR},${CI_REGISTRY_IMAGE}' < docker-compose.yml > docker-compose-frontend.yml
