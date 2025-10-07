@@ -157,12 +157,11 @@ deploy-frontend-container:
     - ssh ${DEV_USER}@${DEV_HOST} "mkdir -p /tmp${CI_PROJECT_DIR}/frontend/"
     - ssh ${DEV_USER}@${DEV_HOST} "chown ${DEV_USER}:${DEV_USER} /tmp${CI_PROJECT_DIR}/frontend"
     - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:"/tmp${CI_PROJECT_DIR}/frontend/default.conf"
-    - envsubst '${DEV_HOST},${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_PROJECT_DIR},${CI_REGISTRY_IMAGE}' < docker-compose.yml > docker-compose-frontend.yml
-    - cat docker-compose-frontend.yml
+    - envsubst < docker-compose.yml
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker compose -f docker-compose-frontend.yml up -d --pull always frontend
+    - docker compose -f docker-compose.yml up -d --pull always frontend
   environment:
     name: production
     url: http://${DEPLOY_HOST}

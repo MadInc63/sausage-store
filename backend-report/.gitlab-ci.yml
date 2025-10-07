@@ -83,12 +83,11 @@ deploy-backend-report-container:
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst '${VERSION},${CI_REGISTRY_USER},${CI_REGISTRY_PASSWORD},${CI_REGISTRY},${CI_REGISTRY_IMAGE},${PSQL_URL},${PSQL_USER},${PSQL_PASSWORD},${MONGODB_URI},${VAULT_TOKEN}' < docker-compose.yml > docker-compose-backend-report.yml
-    - cat docker-compose-backend-report.yml
+    - envsubst < docker-compose.yml
     - docker context create remote --docker "host=ssh://$DEV_USER@$DEV_HOST"
     - docker context use remote
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker compose -f docker-compose-backend-report.yml up -d backend-report
+    - docker compose -f docker-compose.yml up -d backend-report
   environment:
     name: production
     url: http://${DEV_HOST}
