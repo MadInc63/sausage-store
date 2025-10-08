@@ -40,7 +40,8 @@ services:
       - 80:80
     environment:
       DEFAULT_HOST: backend
-      volume: /var/run/docker.sock:/tmp/docker.sock:ro
+    volumes:
+      /var/run/docker.sock:/tmp/docker.sock:ro
     networks:
       - sausage-store
     restart: unless-stopped
