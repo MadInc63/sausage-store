@@ -35,13 +35,12 @@ services:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
     container_name: sausage-frontend
     volumes:
-      - /tmp${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      #- /tmp${CI_PROJECT_DIR}/frontend/default.conf:/etc/nginx/conf.d/default.conf
     ports:
       - 80:80
     environment:
       DEFAULT_HOST: backend
-    volumes:
-      /var/run/docker.sock:/tmp/docker.sock:ro
     networks:
       - sausage-store
     restart: unless-stopped
