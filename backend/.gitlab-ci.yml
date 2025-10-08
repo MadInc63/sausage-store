@@ -96,14 +96,6 @@ semgrep-sast:
   variables:
     COMPILE: "false"
     SAST_JAVA_VERSION: 11
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      exists:
-        - backend/**/*
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      exists:
-        - backend/**/*
-    - when: never
 
 sonarqube-backend-sast:
   stage: test
