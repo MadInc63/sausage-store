@@ -10,13 +10,15 @@ FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
 ARG VERSION=${VERSION}
 WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
+
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
-    && rm -rf YandexInternalRootCA.crt \
+    && mkdir -p /home/jaruser/.postgresql \
+    && mv YandexInternalRootCA.crt /home/jaruser/.postgresql/root.crt \
     && addgroup --system jaruser \
     && adduser -S -s /bin/false -G jaruser jaruser -D -H \
-    && mkdir -p /logs \
-    && chown jaruser:jaruser /logs
+    && mkdir -p ./logs \
+    && chown jaruser:jaruser ./logs
 COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 EXPOSE 8080
