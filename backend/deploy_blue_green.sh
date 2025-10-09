@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+COMPOSE_FILE="${1:-docker-compose.yml}"
+
 IMAGE="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
 
 if docker ps --filter "name=backend-blue" --format "{{.Names}}" | grep -q "backend-blue"; then
