@@ -8,9 +8,9 @@ RUN wget -O YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs
 
 FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
 ARG VERSION=${VERSION}
+RUN apk update && apk add curl
 WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
-
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
     && mkdir -p /home/jaruser/.postgresql \

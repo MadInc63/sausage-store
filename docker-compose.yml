@@ -1,7 +1,8 @@
 services:
 
-  backend:
+  backend-blue:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
+    container_name: backend-blue
     ports:
       - 8080
     environment:
@@ -17,7 +18,37 @@ services:
       VIRTUAL_PORT: 8080
     networks:
       - sausage-store
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  backend-green:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
+    container_name: backend-green
+    ports:
+      - 8080
+    environment:
+      SPRING_CLOUD_VAULT_HOST: ${VAULT_HOST}
+      SPRING_CLOUD_VAULT_TOKEN: ${VAULT_TOKEN}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?ssl=true
+      SPRING_DATASOURCE_USERNAME: ${PSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${PSQL_PASSWORD}
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true
+      LOG_PATH: /app/logs
+      REPORT_PATH: /app/logs
+      VIRTUAL_HOST: backend
+      VIRTUAL_PORT: 8080
+    networks:
+      - sausage-store
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   backend-report:
     build:
