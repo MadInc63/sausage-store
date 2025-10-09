@@ -186,11 +186,8 @@ deploy-backend-container:
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
     - docker context use remote
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - ls
-    - cd backend
-    - chmod +x deploy_blue_green.sh
-    - ls
-    - deploy_blue_green.sh docker-compose.yml
+    - chmod +x ./backend/deploy_blue_green.sh
+    - ./backend/deploy_blue_green.sh docker-compose.yml
   environment:
     name: production
     url: http://${DEPLOY_HOST}
