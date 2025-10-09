@@ -1,4 +1,5 @@
 services:
+
   backend:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
     ports:
@@ -17,6 +18,7 @@ services:
     networks:
       - sausage-store
     restart: unless-stopped
+
   backend-report:
     build:
       context: ./backend-report
@@ -31,6 +33,7 @@ services:
     networks:
       - sausage-store
     restart: unless-stopped
+
   frontend:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
     container_name: sausage-frontend
@@ -43,6 +46,7 @@ services:
     networks:
       - sausage-store
     restart: unless-stopped
+
 networks:
   sausage-store:
     driver: bridge
