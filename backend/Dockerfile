@@ -6,9 +6,9 @@ COPY *.xml ./
 RUN wget -O YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
 
-FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+FROM eclipse-temurin:17-jre-alpine
 ARG VERSION=${VERSION}
-RUN microdnf update -y && microdnf install curl -y
+RUN apk update && apk add --no-cache curl
 WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
 RUN keytool -importcert -file YandexInternalRootCA.crt \
