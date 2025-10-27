@@ -29,6 +29,7 @@ build-backend-report:
     paths:
       - backend-report/app/venv/
       - .cache/pip/
+  when: manual
 
 unittest-backend-report:
   stage: test
@@ -76,6 +77,7 @@ build-backend-report-container:
       --destination "${CI_REGISTRY_IMAGE}/sausage-backend-report:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
+  when: manual
 
 release-backend-report-container:
   stage: release
