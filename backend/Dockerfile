@@ -1,8 +1,8 @@
 FROM maven:3.9.3-eclipse-temurin-20-alpine AS builder
 ARG VERSION=${VERSION}
 WORKDIR /usr/src/app
-COPY ./src ./src
-COPY *.xml ./
+COPY src/ ./src/
+COPY pom.xml ./
 RUN wget -O YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
 
