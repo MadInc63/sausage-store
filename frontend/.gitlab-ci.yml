@@ -31,6 +31,7 @@ build-frontend:
       - frontend/dist/frontend
     reports:
       dotenv: build.env
+  when: manual
 
 upload-frontend:
   stage: release
@@ -117,13 +118,13 @@ build-frontend-container:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
   script:
-    - echo "test"
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/frontend"
       --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}/sausage-frontend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
+  when: manual
 
 release-frontend-container:
   stage: release
@@ -166,3 +167,34 @@ deploy-frontend-container:
     name: production
     url: http://${DEPLOY_HOST}
   when: manual
+
+build-frontend-k8s-container:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/frontend"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile_k8s"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-frontend-k8s:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
+  when: manual
+
+release-frontend-k8s-container:
+  stage: release
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
+  needs:
+    - build-frontend-k8s-container
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend-k8s:$CI_COMMIT_SHA $VERSION
+    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend-k8s:$CI_COMMIT_SHA latest
+
