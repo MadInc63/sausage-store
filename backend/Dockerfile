@@ -6,11 +6,11 @@ COPY *.xml ./
 RUN wget -O YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
 
-FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+FROM eclipse-temurin:17-jre-alpine
 ARG VERSION=${VERSION}
+RUN apk update && apk add --no-cache curl
 WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
-
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
     && mkdir -p /home/jaruser/.postgresql \
